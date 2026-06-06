@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MH10 - Quản lý nhà cung cấp</title>
+
+    <style>
+        * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+        body { margin: 0; background: #f4f6f8; color: #2f3640; }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 265px; background: #ffffff; border-right: 1px solid #e0e5ea; padding: 20px 0; position: fixed; top: 0; bottom: 0; left: 0; overflow-y: auto; }
+        .logo-box { text-align: center; padding: 0 18px 22px; border-bottom: 1px solid #e8edf2; }
+        .logo-box img { width: 72px; height: 72px; object-fit: contain; margin-bottom: 10px; }
+        .logo-box h2 { font-size: 18px; font-weight: 500; margin: 0; color: #2c5d7c; }
+        .logo-box p { font-size: 13px; color: #6c7a89; margin: 6px 0 0; }
+        .menu-title { font-size: 12px; text-transform: uppercase; color: #8b99a7; padding: 18px 22px 8px; font-weight: 600; }
+        .menu-item { display: block; padding: 11px 22px; color: #3f4d5a; text-decoration: none; font-size: 14px; border-left: 4px solid transparent; transition: 0.2s; }
+        .menu-item:hover { background: #eef6fb; border-left-color: #78aeca; color: #2c5d7c; }
+        .menu-item.active { background: #e8f3f9; border-left-color: #5fa8d3; color: #24506b; font-weight: 600; }
+        .main { margin-left: 265px; width: calc(100% - 265px); min-height: 100vh; display: flex; flex-direction: column; }
+        .header { min-height: 70px; background: #ffffff; border-bottom: 1px solid #e0e5ea; display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; position: sticky; top: 0; z-index: 10; gap: 20px; }
+        .header h1 { margin: 0; font-size: 21px; font-weight: 500; color: #2c5d7c; }
+        .header span { font-size: 13px; color: #7b8794; }
+        .user-info { text-align: right; font-size: 14px; white-space: nowrap; }
+        .user-info strong { display: block; color: #2f3640; }
+        .user-info span { color: #6c7a89; font-size: 13px; }
+        .content { padding: 28px; flex: 1; }
+        .card { background: #ffffff; border-radius: 16px; padding: 22px; box-shadow: 0 4px 16px rgba(80, 100, 120, 0.08); margin-bottom: 24px; }
+        .card h2 { margin: 0 0 16px; color: #2c5d7c; font-weight: 500; font-size: 20px; }
+        .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .summary-box { border: 1px solid #e0e8ef; border-radius: 14px; padding: 16px; background: #fbfdff; }
+        .summary-box h3 { margin: 0; color: #526575; font-size: 14px; font-weight: 500; }
+        .summary-box strong { display: block; margin-top: 10px; font-size: 25px; color: #2c5d7c; font-weight: 600; }
+        .summary-box p { margin: 7px 0 0; font-size: 13px; color: #6c7a89; }
+        .toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+        input, select, textarea { padding: 10px 12px; border: 1px solid #ccd9e2; border-radius: 9px; font-size: 14px; outline: none; background: #fbfdff; color: #2f3640; }
+        input:focus, select:focus, textarea:focus { border-color: #7bb6d8; box-shadow: 0 0 0 3px rgba(123, 182, 216, 0.18); }
+        textarea { resize: vertical; min-height: 88px; }
+        .search-input { min-width: 280px; flex: 1; }
+        .btn { border: none; border-radius: 9px; padding: 10px 15px; cursor: pointer; font-size: 14px; transition: 0.2s; }
+        .btn-primary { background: #5fa8d3; color: #ffffff; }
+        .btn-primary:hover { background: #4c95bf; }
+        .btn-light { background: #f1f5f8; color: #34495e; }
+        .btn-light:hover { background: #e1e8ed; }
+        .btn-danger { background: #fff0f0; color: #b64b4b; }
+        .btn-danger:hover { background: #f8dada; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 13px 12px; border-bottom: 1px solid #edf1f5; text-align: left; vertical-align: top; }
+        th { background: #f7fafc; color: #526575; font-weight: 600; }
+        .status { padding: 5px 9px; border-radius: 20px; font-size: 12px; display: inline-block; white-space: nowrap; }
+        .status-active { background: #eefaf1; color: #2e7d32; }
+        .status-pending { background: #fff7df; color: #8a6d1f; }
+        .status-stop { background: #fff0f0; color: #b64b4b; }
+        .tabs { display: flex; gap: 8px; border-bottom: 1px solid #e0e5ea; margin-bottom: 18px; }
+        .tab-btn { border: none; background: transparent; padding: 11px 15px; cursor: pointer; color: #526575; font-size: 14px; border-bottom: 3px solid transparent; }
+        .tab-btn.active { color: #2c5d7c; border-bottom-color: #5fa8d3; font-weight: 600; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 7px; }
+        label { font-size: 14px; color: #435463; }
+        .readonly-box { background: #f7fafc; border: 1px solid #e0e8ef; border-radius: 12px; padding: 14px; color: #526575; line-height: 1.55; }
+        .small-note { font-size: 13px; color: #7b8794; margin-top: 8px; }
+        .form-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; }
+        .footer { background: #ffffff; border-top: 1px solid #e0e5ea; padding: 14px 28px; color: #7b8794; font-size: 13px; display: flex; justify-content: space-between; }
+        @media (max-width: 1000px) {
+            .summary-grid, .form-grid { grid-template-columns: 1fr; }
+            .header { align-items: flex-start; flex-direction: column; }
+            .user-info { text-align: left; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo-box">
+            <img src="logo.png" alt="Logo hệ thống">
+            <h2>Cold Chain System</h2>
+            <p>Quản lý chuỗi lạnh</p>
+        </div>
+
+       <div class="menu-title">Tổng quan</div>
+        <a href="admin.html" class="menu-item">Dashboard</a>
+
+        <div class="menu-title">Danh mục</div>
+            <a href="mh03-san-pham.html" class="menu-item">Quản lý sản phẩm</a>
+            <a href="mh04-lo-hang.html" class="menu-item">Quản lý lô hàng</a>
+            <a href="mh05-kho-lanh.html" class="menu-item">Quản lý kho lạnh</a>
+            <a href="mh06-xe-lanh.html" class="menu-item">Quản lý xe lạnh</a>
+            <a href="mh07-thiet-bi-bao-quan.html" class="menu-item">Thiết bị bảo quản lạnh</a>
+            <a href="mh08-thiet-bi-iot.html" class="menu-item">Thiết bị IoT</a>
+            <a href="mh09-khach-hang.html" class="menu-item">Quản lý khách hàng</a>
+            <a href="mh10-nha-cung-cap.html" class="menu-item active">Quản lý nhà cung cấp</a>
+            <a href="mh11-nguoi-dung.html" class="menu-item">Quản lý người dùng</a>
+
+            <div class="menu-title">Nghiệp vụ chính</div>
+            <a href="mh12-don-hang.html" class="menu-item">Quản lý đơn hàng</a>
+            <a href="mh13-nhap-kho.html" class="menu-item">Quản lý nhập kho</a>
+            <a href="mh14-ton-kho.html" class="menu-item">Quản lý tồn kho</a>
+            <a href="mh15-xuat-kho.html" class="menu-item">Quản lý xuất kho</a>
+            <a href="mh16-chuyen-hang.html" class="menu-item">Quản lý chuyến hàng</a>
+            <a href="mh17-giao-nhan.html" class="menu-item">Quản lý giao nhận</a>
+            <a href="mh18-bao-tri.html" class="menu-item">Quản lý bảo trì</a>
+
+            <div class="menu-title">Giám sát & xử lý</div>
+            <a href="mh19-giam-sat-chuoi-lanh.html" class="menu-item">Giám sát chuỗi lạnh</a>
+            <a href="mh20-su-co.html" class="menu-item">Quản lý sự cố</a>
+            <a href="mh21-truy-xuat-thu-hoi.html" class="menu-item">Truy xuất & thu hồi</a>
+
+            <div class="menu-title">Báo cáo & quản trị</div>
+            <a href="mh22-bao-cao-kpi.html" class="menu-item">Báo cáo KPI vận hành</a>
+            <a href="mh23-ke-hoach-van-hanh.html" class="menu-item">Kế hoạch vận hành</a>
+            <a href="mh24-nhat-ky-he-thong.html" class="menu-item">Nhật ký hệ thống</a>
+    </aside>
+
+    <main class="main">
+        <header class="header">
+            <div>
+                <h1>Quản lý nhà cung cấp</h1>
+                <span>Quản lý thông tin nhà cung cấp, sản phẩm cung cấp và điều khoản hợp đồng</span>
+            </div>
+            <div class="user-info">
+                <strong>Admin</strong>
+                <span>Role: Quản trị hệ thống</span>
+            </div>
+        </header>
+
+        <section class="content">
+            <div class="card">
+                <h2>Tổng quan nhà cung cấp</h2>
+                <div class="summary-grid">
+                    <div class="summary-box">
+                        <h3>Tổng nhà cung cấp</h3>
+                        <strong>36</strong>
+                        <p>Đang lưu trong hệ thống</p>
+                    </div>
+                    <div class="summary-box">
+                        <h3>Đang hợp tác</h3>
+                        <strong>29</strong>
+                        <p>Hợp đồng còn hiệu lực</p>
+                    </div>
+                    <div class="summary-box">
+                        <h3>Sắp hết hạn hợp đồng</h3>
+                        <strong>4</strong>
+                        <p>Cần rà soát trong 30 ngày</p>
+                    </div>
+                    <div class="summary-box">
+                        <h3>Sản phẩm cung cấp</h3>
+                        <strong>128</strong>
+                        <p>Dược phẩm và vật tư lạnh</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Danh sách nhà cung cấp</h2>
+                <div class="toolbar">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Tìm theo tên, mã NCC, sản phẩm hoặc người liên hệ...">
+                    <select id="typeFilter">
+                        <option value="">Tất cả loại NCC</option>
+                        <option>Dược phẩm</option>
+                        <option>Thiết bị lạnh</option>
+                        <option>Vật tư đóng gói</option>
+                    </select>
+                    <select id="statusFilter">
+                        <option value="">Tất cả trạng thái</option>
+                        <option>Đang hợp tác</option>
+                        <option>Chờ duyệt</option>
+                        <option>Tạm ngưng</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="showForm()">Thêm mới</button>
+                    <button class="btn btn-light" onclick="editSupplier()">Sửa</button>
+                    <button class="btn btn-danger" onclick="deleteSupplier()">Xóa</button>
+                    <button class="btn btn-light" onclick="exportExcel()">Xuất Excel</button>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mã NCC</th>
+                            <th>Tên nhà cung cấp</th>
+                            <th>Loại NCC</th>
+                            <th>Người liên hệ</th>
+                            <th>Sản phẩm chính</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="supplierTable">
+                        <tr>
+                            <td>NCC001</td>
+                            <td>Công ty Dược phẩm An Tâm</td>
+                            <td>Dược phẩm</td>
+                            <td>Trần Minh Khoa<br>0901 234 567</td>
+                            <td>Vaccine, thuốc cần bảo quản 2°C - 8°C</td>
+                            <td><span class="status status-active">Đang hợp tác</span></td>
+                        </tr>
+                        <tr>
+                            <td>NCC002</td>
+                            <td>MedCold Logistics Supply</td>
+                            <td>Thiết bị lạnh</td>
+                            <td>Nguyễn Hoài An<br>0908 111 222</td>
+                            <td>Máy lạnh công nghiệp, data logger</td>
+                            <td><span class="status status-active">Đang hợp tác</span></td>
+                        </tr>
+                        <tr>
+                            <td>NCC003</td>
+                            <td>BioPack Việt Nam</td>
+                            <td>Vật tư đóng gói</td>
+                            <td>Lê Thanh Bình<br>0919 888 777</td>
+                            <td>Thùng cách nhiệt, gel đá khô, tem niêm phong</td>
+                            <td><span class="status status-pending">Chờ duyệt</span></td>
+                        </tr>
+                        <tr>
+                            <td>NCC004</td>
+                            <td>Global Pharma Trading</td>
+                            <td>Dược phẩm</td>
+                            <td>Phạm Bảo Ngọc<br>0933 456 789</td>
+                            <td>Sinh phẩm, thuốc tiêm, thuốc chuyên khoa</td>
+                            <td><span class="status status-stop">Tạm ngưng</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card" id="supplierForm">
+                <h2>Thông tin chi tiết nhà cung cấp</h2>
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="openTab(event, 'tab1')">Thông tin nhà cung cấp</button>
+                    <button class="tab-btn" onclick="openTab(event, 'tab2')">Sản phẩm cung cấp</button>
+                    <button class="tab-btn" onclick="openTab(event, 'tab3')">Điều khoản hợp đồng</button>
+                </div>
+
+                <div id="tab1" class="tab-content active">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Mã nhà cung cấp</label>
+                            <input type="text" placeholder="VD: NCC005">
+                        </div>
+                        <div class="form-group">
+                            <label>Tên nhà cung cấp</label>
+                            <input type="text" placeholder="Nhập tên nhà cung cấp">
+                        </div>
+                        <div class="form-group">
+                            <label>Loại nhà cung cấp</label>
+                            <select>
+                                <option>Dược phẩm</option>
+                                <option>Thiết bị lạnh</option>
+                                <option>Vật tư đóng gói</option>
+                                <option>Dịch vụ vận hành</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mã số thuế</label>
+                            <input type="text" placeholder="Nhập mã số thuế">
+                        </div>
+                        <div class="form-group">
+                            <label>Người liên hệ</label>
+                            <input type="text" placeholder="Nhập họ tên người liên hệ">
+                        </div>
+                        <div class="form-group">
+                            <label>Số điện thoại</label>
+                            <input type="text" placeholder="Nhập số điện thoại">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" placeholder="example@company.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Trạng thái</label>
+                            <select>
+                                <option>Đang hợp tác</option>
+                                <option>Chờ duyệt</option>
+                                <option>Tạm ngưng</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label>Địa chỉ</label>
+                            <textarea placeholder="Nhập địa chỉ nhà cung cấp"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab2" class="tab-content">
+                    <button class="btn btn-primary" onclick="addProduct()">Thêm sản phẩm</button>
+                    <p class="small-note">Danh sách sản phẩm liên kết với nhà cung cấp, phục vụ chọn nguồn hàng khi tạo đơn hàng hoặc nhập kho.</p>
+                    <table style="margin-top: 14px;">
+                        <thead>
+                            <tr>
+                                <th>Mã SP</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Loại</th>
+                                <th>Điều kiện bảo quản</th>
+                                <th>Đơn vị tính</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>SP001</td>
+                                <td>Vaccine cúm mùa</td>
+                                <td>Dược phẩm</td>
+                                <td>2°C - 8°C</td>
+                                <td>Hộp</td>
+                                <td>Đang cung cấp</td>
+                            </tr>
+                            <tr>
+                                <td>SP002</td>
+                                <td>Sinh phẩm xét nghiệm</td>
+                                <td>Sinh phẩm</td>
+                                <td>≤ -20°C</td>
+                                <td>Thùng</td>
+                                <td>Đang cung cấp</td>
+                            </tr>
+                            <tr>
+                                <td>SP003</td>
+                                <td>Gel đá khô y tế</td>
+                                <td>Vật tư lạnh</td>
+                                <td>15°C - 25°C</td>
+                                <td>Túi</td>
+                                <td>Đang cung cấp</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="tab3" class="tab-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Số hợp đồng</label>
+                            <input type="text" placeholder="VD: HD-NCC-2026-001">
+                        </div>
+                        <div class="form-group">
+                            <label>Ngày hiệu lực</label>
+                            <input type="date">
+                        </div>
+                        <div class="form-group">
+                            <label>Ngày hết hạn</label>
+                            <input type="date">
+                        </div>
+                        <div class="form-group">
+                            <label>Điều khoản thanh toán</label>
+                            <select>
+                                <option>Thanh toán sau 15 ngày</option>
+                                <option>Thanh toán sau 30 ngày</option>
+                                <option>Thanh toán theo từng đơn hàng</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Điều kiện giao hàng</label>
+                            <select>
+                                <option>Giao tại kho lạnh nhận hàng</option>
+                                <option>Giao tại kho nhà cung cấp</option>
+                                <option>Giao theo lịch điều phối</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Yêu cầu chứng từ</label>
+                            <input type="text" placeholder="COA, phiếu kiểm định, hóa đơn, biên bản giao nhận...">
+                        </div>
+                    </div>
+
+                    <div class="readonly-box" style="margin-top: 16px;">
+                        <strong>Lịch sử hợp đồng gần nhất (read-only)</strong><br>
+                        HĐ-NCC-2025-014 — Hiệu lực 01/01/2025 đến 31/12/2025 — Trạng thái: Hoàn tất.<br>
+                        HĐ-NCC-2026-001 — Hiệu lực 01/01/2026 đến 31/12/2026 — Trạng thái: Đang hiệu lực.
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-light" onclick="cancelForm()">Hủy</button>
+                    <button class="btn btn-primary" onclick="saveSupplier()">Lưu</button>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <span>Phiên bản hệ thống: v1.0.0</span>
+            <span>Đơn vị triển khai: Nhóm phát triển hệ thống chuỗi lạnh</span>
+        </footer>
+    </main>
+</div>
+
+<script>
+    function openTab(event, tabId) {
+        const tabContents = document.querySelectorAll(".tab-content");
+        const tabButtons = document.querySelectorAll(".tab-btn");
+        tabContents.forEach(function(tab) { tab.classList.remove("active"); });
+        tabButtons.forEach(function(btn) { btn.classList.remove("active"); });
+        document.getElementById(tabId).classList.add("active");
+        event.currentTarget.classList.add("active");
+    }
+
+    function showForm() {
+        document.getElementById("supplierForm").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function editSupplier() { alert("Chọn một nhà cung cấp trong bảng để sửa thông tin."); }
+
+    function deleteSupplier() {
+        const confirmDelete = confirm("Bạn có chắc chắn muốn xóa nhà cung cấp này không?");
+        if (confirmDelete) { alert("Đã xóa nhà cung cấp mẫu."); }
+    }
+
+    function exportExcel() { alert("Xuất danh sách nhà cung cấp ra Excel."); }
+    function addProduct() { alert("Thêm sản phẩm cung cấp mới."); }
+    function saveSupplier() { alert("Đã lưu thông tin nhà cung cấp."); }
+    function cancelForm() { alert("Đã hủy thao tác nhập liệu."); }
+
+    function filterSuppliers() {
+        const keyword = document.getElementById("searchInput").value.toLowerCase();
+        const type = document.getElementById("typeFilter").value.toLowerCase();
+        const status = document.getElementById("statusFilter").value.toLowerCase();
+        const rows = document.querySelectorAll("#supplierTable tr");
+
+        rows.forEach(function(row) {
+            const text = row.innerText.toLowerCase();
+            const matchKeyword = text.includes(keyword);
+            const matchType = type === "" || text.includes(type);
+            const matchStatus = status === "" || text.includes(status);
+            row.style.display = matchKeyword && matchType && matchStatus ? "" : "none";
+        });
+    }
+
+    document.getElementById("searchInput").addEventListener("keyup", filterSuppliers);
+    document.getElementById("typeFilter").addEventListener("change", filterSuppliers);
+    document.getElementById("statusFilter").addEventListener("change", filterSuppliers);
+</script>
+</body>
+</html>

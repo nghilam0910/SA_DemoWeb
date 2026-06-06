@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MH06 - Quản lý xe lạnh</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6f8;
+            color: #2f3640;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 265px;
+            background: #ffffff;
+            border-right: 1px solid #e0e5ea;
+            padding: 20px 0;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+        }
+
+        .logo-box {
+            text-align: center;
+            padding: 0 18px 22px;
+            border-bottom: 1px solid #e8edf2;
+        }
+
+        .logo-box img {
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+
+        .logo-box h2 {
+            font-size: 18px;
+            font-weight: 500;
+            margin: 0;
+            color: #2c5d7c;
+        }
+
+        .logo-box p {
+            font-size: 13px;
+            color: #6c7a89;
+            margin: 6px 0 0;
+        }
+
+        .menu-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #8b99a7;
+            padding: 18px 22px 8px;
+            font-weight: 600;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 11px 22px;
+            color: #3f4d5a;
+            text-decoration: none;
+            font-size: 14px;
+            border-left: 4px solid transparent;
+            transition: 0.2s;
+        }
+
+        .menu-item:hover {
+            background: #eef6fb;
+            border-left-color: #78aeca;
+            color: #2c5d7c;
+        }
+
+        .menu-item.active {
+            background: #e8f3f9;
+            border-left-color: #5fa8d3;
+            color: #24506b;
+            font-weight: 600;
+        }
+
+        .main {
+            margin-left: 265px;
+            width: calc(100% - 265px);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            height: 70px;
+            background: #ffffff;
+            border-bottom: 1px solid #e0e5ea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 28px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 500;
+            color: #2c5d7c;
+        }
+
+        .header span {
+            font-size: 13px;
+            color: #7b8794;
+        }
+
+        .user-info {
+            text-align: right;
+            font-size: 14px;
+        }
+
+        .user-info strong {
+            display: block;
+            color: #2f3640;
+        }
+
+        .user-info span {
+            color: #6c7a89;
+            font-size: 13px;
+        }
+
+        .content {
+            padding: 28px;
+            flex: 1;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 4px 16px rgba(80, 100, 120, 0.08);
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            margin: 0 0 16px;
+            color: #2c5d7c;
+            font-weight: 500;
+            font-size: 20px;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        input, select, textarea {
+            padding: 10px 12px;
+            border: 1px solid #ccd9e2;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+            background: #fbfdff;
+            color: #2f3640;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #7bb6d8;
+            box-shadow: 0 0 0 3px rgba(123, 182, 216, 0.18);
+        }
+
+        textarea {
+            min-height: 92px;
+            resize: vertical;
+        }
+
+        .search-input {
+            min-width: 260px;
+            flex: 1;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 9px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: #5fa8d3;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: #4c95bf;
+        }
+
+        .btn-light {
+            background: #f1f5f8;
+            color: #34495e;
+        }
+
+        .btn-light:hover {
+            background: #e1e8ed;
+        }
+
+        .btn-danger {
+            background: #fff0f0;
+            color: #b64b4b;
+        }
+
+        .btn-danger:hover {
+            background: #f8dada;
+        }
+
+        .fleet-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .summary-box {
+            border: 1px solid #dce6ee;
+            border-radius: 14px;
+            padding: 16px;
+            background: #f7fafc;
+        }
+
+        .summary-box h3 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 500;
+            color: #526575;
+        }
+
+        .summary-box strong {
+            display: block;
+            margin-top: 10px;
+            font-size: 25px;
+            color: #2c5d7c;
+            font-weight: 600;
+        }
+
+        .summary-box p {
+            margin: 7px 0 0;
+            font-size: 13px;
+            color: #6c7a89;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #edf1f5;
+            text-align: left;
+        }
+
+        th {
+            background: #f7fafc;
+            color: #526575;
+            font-weight: 600;
+        }
+
+        .status {
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+        }
+
+        .status-ready {
+            background: #eefaf1;
+            color: #2e7d32;
+        }
+
+        .status-shipping {
+            background: #eef6fb;
+            color: #2c5d7c;
+        }
+
+        .status-maintain {
+            background: #fff7df;
+            color: #8a6d1f;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid #e0e5ea;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            padding: 11px 15px;
+            cursor: pointer;
+            color: #526575;
+            font-size: 14px;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: #2c5d7c;
+            border-bottom-color: #5fa8d3;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-size: 14px;
+            color: #435463;
+        }
+
+        .readonly-field {
+            background: #f1f5f8;
+            color: #6c7a89;
+            cursor: not-allowed;
+        }
+
+        .maintenance-table {
+            margin-top: 10px;
+        }
+
+        .form-actions {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .footer {
+            background: #ffffff;
+            border-top: 1px solid #e0e5ea;
+            padding: 14px 28px;
+            color: #7b8794;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 1000px) {
+            .fleet-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo-box">
+            <img src="logo.png" alt="Logo hệ thống">
+            <h2>Cold Chain System</h2>
+            <p>Quản lý chuỗi lạnh</p>
+        </div>
+<div class="menu-title">Tổng quan</div>
+        <a href="admin.html" class="menu-item">MH02 - Dashboard</a>
+        <div class="menu-title">Danh mục</div>
+            <a href="mh03-san-pham.html" class="menu-item">Quản lý sản phẩm</a>
+            <a href="mh04-lo-hang.html" class="menu-item">Quản lý lô hàng</a>
+            <a href="mh05-kho-lanh.html" class="menu-item">Quản lý kho lạnh</a>
+            <a href="mh06-xe-lanh.html" class="menu-item active">Quản lý xe lạnh</a>
+            <a href="mh07-thiet-bi-bao-quan.html" class="menu-item">Thiết bị bảo quản lạnh</a>
+            <a href="mh08-thiet-bi-iot.html" class="menu-item">Thiết bị IoT</a>
+            <a href="mh09-khach-hang.html" class="menu-item">Quản lý khách hàng</a>
+            <a href="mh10-nha-cung-cap.html" class="menu-item">Quản lý nhà cung cấp</a>
+            <a href="mh11-nguoi-dung.html" class="menu-item">Quản lý người dùng</a>
+
+            <div class="menu-title">Nghiệp vụ chính</div>
+            <a href="mh12-don-hang.html" class="menu-item">Quản lý đơn hàng</a>
+            <a href="mh13-nhap-kho.html" class="menu-item">Quản lý nhập kho</a>
+            <a href="mh14-ton-kho.html" class="menu-item">Quản lý tồn kho</a>
+            <a href="mh15-xuat-kho.html" class="menu-item">Quản lý xuất kho</a>
+            <a href="mh16-chuyen-hang.html" class="menu-item">Quản lý chuyến hàng</a>
+            <a href="mh17-giao-nhan.html" class="menu-item">Quản lý giao nhận</a>
+            <a href="mh18-bao-tri.html" class="menu-item">Quản lý bảo trì</a>
+
+            <div class="menu-title">Giám sát & xử lý</div>
+            <a href="mh19-giam-sat-chuoi-lanh.html" class="menu-item">Giám sát chuỗi lạnh</a>
+            <a href="mh20-su-co.html" class="menu-item">Quản lý sự cố</a>
+            <a href="mh21-truy-xuat-thu-hoi.html" class="menu-item">Truy xuất & thu hồi</a>
+
+            <div class="menu-title">Báo cáo & quản trị</div>
+            <a href="mh22-bao-cao-kpi.html" class="menu-item">Báo cáo KPI vận hành</a>
+            <a href="mh23-ke-hoach-van-hanh.html" class="menu-item">Kế hoạch vận hành</a>
+            <a href="mh24-nhat-ky-he-thong.html" class="menu-item">Nhật ký hệ thống</a>
+    </aside>
+
+    <main class="main">
+
+        <header class="header">
+            <div>
+                <h1>Quản lý xe lạnh</h1>
+                <span>Quản lý biển số, loại xe, sức chứa, nhiệt độ thiết lập và trạng thái vận hành</span>
+            </div>
+
+            <div class="user-info">
+                <strong>Admin</strong>
+                <span>Role: Bộ phận điều phối</span>
+            </div>
+        </header>
+
+        <section class="content">
+
+            <div class="card">
+                <h2>Tổng quan đội xe lạnh</h2>
+
+                <div class="fleet-summary">
+                    <div class="summary-box">
+                        <h3>Tổng số xe</h3>
+                        <strong>18</strong>
+                        <p>Đang quản lý trong hệ thống</p>
+                    </div>
+
+                    <div class="summary-box">
+                        <h3>Sẵn sàng</h3>
+                        <strong>11</strong>
+                        <p>Có thể điều phối chuyến hàng</p>
+                    </div>
+
+                    <div class="summary-box">
+                        <h3>Đang vận chuyển</h3>
+                        <strong>5</strong>
+                        <p>Đang thực hiện lộ trình</p>
+                    </div>
+
+                    <div class="summary-box">
+                        <h3>Bảo trì</h3>
+                        <strong>2</strong>
+                        <p>Cần kiểm tra kỹ thuật</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Danh sách xe lạnh</h2>
+
+                <div class="toolbar">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Tìm theo biển số, loại xe hoặc trạng thái...">
+
+                    <select>
+                        <option value="">Tất cả loại xe</option>
+                        <option>Xe tải lạnh nhỏ</option>
+                        <option>Xe tải lạnh trung</option>
+                        <option>Container lạnh</option>
+                    </select>
+
+                    <select>
+                        <option value="">Tất cả trạng thái</option>
+                        <option>Sẵn sàng</option>
+                        <option>Đang vận chuyển</option>
+                        <option>Bảo trì</option>
+                    </select>
+
+                    <button class="btn btn-primary" onclick="showForm()">Thêm mới</button>
+                    <button class="btn btn-light" onclick="editVehicle()">Sửa</button>
+                    <button class="btn btn-danger" onclick="deleteVehicle()">Xóa</button>
+                    <button class="btn btn-light" onclick="exportExcel()">Xuất Excel</button>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Biển số</th>
+                            <th>Loại xe</th>
+                            <th>Sức chứa</th>
+                            <th>Nhiệt độ thiết lập</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="vehicleTable">
+                        <tr>
+                            <td>51C-248.19</td>
+                            <td>Xe tải lạnh nhỏ</td>
+                            <td>1.5 tấn</td>
+                            <td>2°C - 8°C</td>
+                            <td><span class="status status-ready">Sẵn sàng</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>51D-783.26</td>
+                            <td>Xe tải lạnh trung</td>
+                            <td>3.5 tấn</td>
+                            <td>2°C - 8°C</td>
+                            <td><span class="status status-shipping">Đang vận chuyển</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>60C-119.42</td>
+                            <td>Container lạnh</td>
+                            <td>8 tấn</td>
+                            <td>≤ -20°C</td>
+                            <td><span class="status status-ready">Sẵn sàng</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>50H-902.77</td>
+                            <td>Xe tải lạnh trung</td>
+                            <td>3 tấn</td>
+                            <td>15°C - 25°C</td>
+                            <td><span class="status status-maintain">Bảo trì</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card" id="vehicleForm">
+                <h2>Thông tin chi tiết xe lạnh</h2>
+
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="openTab(event, 'tab1')">Thông tin xe</button>
+                    <button class="tab-btn" onclick="openTab(event, 'tab2')">Thông số khoang lạnh</button>
+                    <button class="tab-btn" onclick="openTab(event, 'tab3')">Lịch sử bảo trì gần nhất</button>
+                </div>
+
+                <div id="tab1" class="tab-content active">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Biển số xe</label>
+                            <input type="text" placeholder="VD: 51C-248.19">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Loại xe</label>
+                            <select>
+                                <option>Xe tải lạnh nhỏ</option>
+                                <option>Xe tải lạnh trung</option>
+                                <option>Container lạnh</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Sức chứa</label>
+                            <input type="text" placeholder="VD: 3.5 tấn / 20 m³">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Trạng thái</label>
+                            <select>
+                                <option>Sẵn sàng</option>
+                                <option>Đang vận chuyển</option>
+                                <option>Bảo trì</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Tài xế phụ trách</label>
+                            <select>
+                                <option>Chưa phân công</option>
+                                <option>Trần Văn Hùng</option>
+                                <option>Lê Minh Phát</option>
+                                <option>Nguyễn Quốc Bảo</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Đơn vị quản lý</label>
+                            <input type="text" placeholder="VD: Bộ phận điều phối miền Nam">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab2" class="tab-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nhiệt độ thiết lập tối thiểu</label>
+                            <input type="number" placeholder="VD: 2">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Nhiệt độ thiết lập tối đa</label>
+                            <input type="number" placeholder="VD: 8">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Loại khoang lạnh</label>
+                            <select>
+                                <option>Khoang mát 2°C - 8°C</option>
+                                <option>Khoang âm sâu ≤ -20°C</option>
+                                <option>Khoang thường 15°C - 25°C</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Thiết bị IoT gắn trên xe</label>
+                            <select>
+                                <option>IOT-XE-001 - Cảm biến nhiệt độ</option>
+                                <option>IOT-XE-002 - GPS + nhiệt độ</option>
+                                <option>IOT-XE-003 - Data logger khoang lạnh</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Tình trạng máy lạnh</label>
+                            <select>
+                                <option>Ổn định</option>
+                                <option>Cần kiểm tra</option>
+                                <option>Đang bảo trì</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Ghi chú kỹ thuật</label>
+                            <textarea placeholder="Nhập ghi chú về khoang lạnh, thiết bị làm lạnh hoặc cảm biến..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab3" class="tab-content">
+                    <p style="margin-top:0;color:#6c7a89;font-size:14px;">
+                        Phần này chỉ hiển thị lịch sử bảo trì gần nhất, dữ liệu được liên kết từ MH18 - Quản lý bảo trì.
+                    </p>
+
+                    <table class="maintenance-table">
+                        <thead>
+                            <tr>
+                                <th>Ngày bảo trì</th>
+                                <th>Hạng mục</th>
+                                <th>Kỹ thuật viên</th>
+                                <th>Kết quả</th>
+                                <th>Chi phí</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td><input class="readonly-field" type="text" value="15/05/2026" readonly></td>
+                                <td><input class="readonly-field" type="text" value="Kiểm tra máy nén lạnh" readonly></td>
+                                <td><input class="readonly-field" type="text" value="Phạm Đức Khoa" readonly></td>
+                                <td><input class="readonly-field" type="text" value="Đạt" readonly></td>
+                                <td><input class="readonly-field" type="text" value="1.200.000đ" readonly></td>
+                            </tr>
+
+                            <tr>
+                                <td><input class="readonly-field" type="text" value="02/04/2026" readonly></td>
+                                <td><input class="readonly-field" type="text" value="Hiệu chuẩn cảm biến nhiệt độ" readonly></td>
+                                <td><input class="readonly-field" type="text" value="Võ Minh Tâm" readonly></td>
+                                <td><input class="readonly-field" type="text" value="Đạt" readonly></td>
+                                <td><input class="readonly-field" type="text" value="650.000đ" readonly></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-light" onclick="cancelForm()">Hủy</button>
+                    <button class="btn btn-primary" onclick="saveVehicle()">Lưu</button>
+                </div>
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            <span>Phiên bản hệ thống: v1.0.0</span>
+            <span>Đơn vị triển khai: Nhóm phát triển hệ thống chuỗi lạnh</span>
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+    function openTab(event, tabId) {
+        const tabContents = document.querySelectorAll(".tab-content");
+        const tabButtons = document.querySelectorAll(".tab-btn");
+
+        tabContents.forEach(function(tab) {
+            tab.classList.remove("active");
+        });
+
+        tabButtons.forEach(function(btn) {
+            btn.classList.remove("active");
+        });
+
+        document.getElementById(tabId).classList.add("active");
+        event.currentTarget.classList.add("active");
+    }
+
+    function showForm() {
+        document.getElementById("vehicleForm").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    function editVehicle() {
+        alert("Chọn một xe lạnh trong bảng để sửa thông tin.");
+    }
+
+    function deleteVehicle() {
+        const confirmDelete = confirm("Bạn có chắc chắn muốn xóa xe lạnh này không?");
+        if (confirmDelete) {
+            alert("Đã xóa xe lạnh mẫu.");
+        }
+    }
+
+    function exportExcel() {
+        alert("Xuất danh sách xe lạnh ra Excel.");
+    }
+
+    function saveVehicle() {
+        alert("Đã lưu thông tin xe lạnh.");
+    }
+
+    function cancelForm() {
+        alert("Đã hủy thao tác nhập liệu.");
+    }
+
+    document.getElementById("searchInput").addEventListener("keyup", function() {
+        const keyword = this.value.toLowerCase();
+        const rows = document.querySelectorAll("#vehicleTable tr");
+
+        rows.forEach(function(row) {
+            const text = row.innerText.toLowerCase();
+
+            if (text.includes(keyword)) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

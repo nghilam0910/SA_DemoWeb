@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MH08 - Quản lý thiết bị IoT</title>
+
+    <style>
+        * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+        body { margin: 0; background: #f4f6f8; color: #2f3640; }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 265px; background: #ffffff; border-right: 1px solid #e0e5ea; padding: 20px 0; position: fixed; top: 0; bottom: 0; left: 0; overflow-y: auto; }
+        .logo-box { text-align: center; padding: 0 18px 22px; border-bottom: 1px solid #e8edf2; }
+        .logo-box img { width: 72px; height: 72px; object-fit: contain; margin-bottom: 10px; }
+        .logo-box h2 { font-size: 18px; font-weight: 500; margin: 0; color: #2c5d7c; }
+        .logo-box p { font-size: 13px; color: #6c7a89; margin: 6px 0 0; }
+        .menu-title { font-size: 12px; text-transform: uppercase; color: #8b99a7; padding: 18px 22px 8px; font-weight: 600; }
+        .menu-item { display: block; padding: 11px 22px; color: #3f4d5a; text-decoration: none; font-size: 14px; border-left: 4px solid transparent; transition: 0.2s; }
+        .menu-item:hover { background: #eef6fb; border-left-color: #78aeca; color: #2c5d7c; }
+        .menu-item.active { background: #e8f3f9; border-left-color: #5fa8d3; color: #24506b; font-weight: 600; }
+        .main { margin-left: 265px; width: calc(100% - 265px); min-height: 100vh; display: flex; flex-direction: column; }
+        .header { height: 70px; background: #ffffff; border-bottom: 1px solid #e0e5ea; display: flex; justify-content: space-between; align-items: center; padding: 0 28px; position: sticky; top: 0; z-index: 10; }
+        .header h1 { margin: 0; font-size: 21px; font-weight: 500; color: #2c5d7c; }
+        .header span { font-size: 13px; color: #7b8794; }
+        .user-info { text-align: right; font-size: 14px; }
+        .user-info strong { display: block; color: #2f3640; }
+        .user-info span { color: #6c7a89; font-size: 13px; }
+        .content { padding: 28px; flex: 1; }
+        .card { background: #ffffff; border-radius: 16px; padding: 22px; box-shadow: 0 4px 16px rgba(80, 100, 120, 0.08); margin-bottom: 24px; }
+        .card h2 { margin: 0 0 16px; color: #2c5d7c; font-weight: 500; font-size: 20px; }
+        .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .summary-box { border: 1px solid #e0e8ef; border-radius: 14px; padding: 16px; background: #fbfdff; }
+        .summary-box h3 { margin: 0; color: #526575; font-size: 14px; font-weight: 500; }
+        .summary-box strong { display: block; margin-top: 10px; font-size: 25px; color: #2c5d7c; font-weight: 600; }
+        .summary-box p { margin: 7px 0 0; font-size: 13px; color: #6c7a89; }
+        .toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+        input, select, textarea { padding: 10px 12px; border: 1px solid #ccd9e2; border-radius: 9px; font-size: 14px; outline: none; background: #fbfdff; color: #2f3640; }
+        input:focus, select:focus, textarea:focus { border-color: #7bb6d8; box-shadow: 0 0 0 3px rgba(123, 182, 216, 0.18); }
+        textarea { resize: vertical; min-height: 82px; }
+        .search-input { min-width: 260px; flex: 1; }
+        .btn { border: none; border-radius: 9px; padding: 10px 15px; cursor: pointer; font-size: 14px; transition: 0.2s; }
+        .btn-primary { background: #5fa8d3; color: #ffffff; }
+        .btn-primary:hover { background: #4c95bf; }
+        .btn-light { background: #f1f5f8; color: #34495e; }
+        .btn-light:hover { background: #e1e8ed; }
+        .btn-danger { background: #fff0f0; color: #b64b4b; }
+        .btn-danger:hover { background: #f8dada; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 13px 12px; border-bottom: 1px solid #edf1f5; text-align: left; }
+        th { background: #f7fafc; color: #526575; font-weight: 600; }
+        .status { padding: 5px 9px; border-radius: 20px; font-size: 12px; display: inline-block; }
+        .status-online { background: #eefaf1; color: #2e7d32; }
+        .status-offline { background: #fff0f0; color: #b64b4b; }
+        .status-low { background: #fff7df; color: #8a6d1f; }
+        .status-maintain { background: #eef6fb; color: #2c5d7c; }
+        .tabs { display: flex; gap: 8px; border-bottom: 1px solid #e0e5ea; margin-bottom: 18px; }
+        .tab-btn { border: none; background: transparent; padding: 11px 15px; cursor: pointer; color: #526575; font-size: 14px; border-bottom: 3px solid transparent; }
+        .tab-btn.active { color: #2c5d7c; border-bottom-color: #5fa8d3; font-weight: 600; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 7px; }
+        label { font-size: 14px; color: #435463; }
+        .toggle-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+        .switch { position: relative; display: inline-block; width: 54px; height: 30px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #ccd9e2; transition: 0.2s; border-radius: 30px; }
+        .slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 4px; bottom: 4px; background: #ffffff; transition: 0.2s; border-radius: 50%; }
+        .switch input:checked + .slider { background: #5fa8d3; }
+        .switch input:checked + .slider:before { transform: translateX(24px); }
+        .form-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; }
+        .footer { background: #ffffff; border-top: 1px solid #e0e5ea; padding: 14px 28px; color: #7b8794; font-size: 13px; display: flex; justify-content: space-between; }
+        @media (max-width: 1000px) { .summary-grid, .form-grid { grid-template-columns: 1fr; } .main { margin-left: 0; width: 100%; } .sidebar { position: relative; width: 100%; min-height: auto; } .layout { flex-direction: column; } }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo-box">
+            <img src="logo.png" alt="Logo hệ thống">
+            <h2>Cold Chain System</h2>
+            <p>Quản lý chuỗi lạnh</p>
+        </div>
+
+        <div class="menu-title">Tổng quan</div>
+        <a href="admin.html" class="menu-item">Dashboard</a>
+
+       <div class="menu-title">Danh mục</div>
+            <a href="mh03-san-pham.html" class="menu-item">Quản lý sản phẩm</a>
+            <a href="mh04-lo-hang.html" class="menu-item">Quản lý lô hàng</a>
+            <a href="mh05-kho-lanh.html" class="menu-item">Quản lý kho lạnh</a>
+            <a href="mh06-xe-lanh.html" class="menu-item">Quản lý xe lạnh</a>
+            <a href="mh07-thiet-bi-bao-quan.html" class="menu-item">Thiết bị bảo quản lạnh</a>
+            <a href="mh08-thiet-bi-iot.html" class="menu-item active">Thiết bị IoT</a>
+            <a href="mh09-khach-hang.html" class="menu-item">Quản lý khách hàng</a>
+            <a href="mh10-nha-cung-cap.html" class="menu-item">Quản lý nhà cung cấp</a>
+            <a href="mh11-nguoi-dung.html" class="menu-item">Quản lý người dùng</a>
+
+            <div class="menu-title">Nghiệp vụ chính</div>
+            <a href="mh12-don-hang.html" class="menu-item">Quản lý đơn hàng</a>
+            <a href="mh13-nhap-kho.html" class="menu-item">Quản lý nhập kho</a>
+            <a href="mh14-ton-kho.html" class="menu-item">Quản lý tồn kho</a>
+            <a href="mh15-xuat-kho.html" class="menu-item">Quản lý xuất kho</a>
+            <a href="mh16-chuyen-hang.html" class="menu-item">Quản lý chuyến hàng</a>
+            <a href="mh17-giao-nhan.html" class="menu-item">Quản lý giao nhận</a>
+            <a href="mh18-bao-tri.html" class="menu-item">Quản lý bảo trì</a>
+
+            <div class="menu-title">Giám sát & xử lý</div>
+            <a href="mh19-giam-sat-chuoi-lanh.html" class="menu-item">Giám sát chuỗi lạnh</a>
+            <a href="mh20-su-co.html" class="menu-item">Quản lý sự cố</a>
+            <a href="mh21-truy-xuat-thu-hoi.html" class="menu-item">Truy xuất & thu hồi</a>
+
+            <div class="menu-title">Báo cáo & quản trị</div>
+            <a href="mh22-bao-cao-kpi.html" class="menu-item">Báo cáo KPI vận hành</a>
+            <a href="mh23-ke-hoach-van-hanh.html" class="menu-item">Kế hoạch vận hành</a>
+            <a href="mh24-nhat-ky-he-thong.html" class="menu-item">Nhật ký hệ thống</a>
+    </aside>
+
+    <main class="main">
+        <header class="header">
+            <div>
+                <h1>Quản lý thiết bị IoT</h1>
+                <span>Quản lý cảm biến kho/xe, trạng thái kết nối, pin, lần đọc cuối và cấu hình cảnh báo</span>
+            </div>
+            <div class="user-info">
+                <strong>Admin</strong>
+                <span>Role: Bộ phận kỹ thuật / IT</span>
+            </div>
+        </header>
+
+        <section class="content">
+            <div class="card">
+                <h2>Tổng quan thiết bị IoT</h2>
+                <div class="summary-grid">
+                    <div class="summary-box">
+                        <h3>Tổng thiết bị</h3>
+                        <strong>36</strong>
+                        <p>Cảm biến nhiệt độ, độ ẩm, GPS và data logger</p>
+                    </div>
+                    <div class="summary-box">
+                        <h3>Đang kết nối</h3>
+                        <strong>31</strong>
+                        <p>Thiết bị gửi dữ liệu bình thường</p>
+                    </div>
+                    <div class="summary-box">
+                        <h3>Pin yếu</h3>
+                        <strong>3</strong>
+                        <p>Cần thay pin hoặc sạc thiết bị</p>
+                    </div>
+                    <div class="summary-box">
+                        <h3>Mất kết nối</h3>
+                        <strong>2</strong>
+                        <p>Không có dữ liệu đọc gần nhất</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Danh sách thiết bị IoT</h2>
+                <div class="toolbar">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Tìm theo ID thiết bị, loại cảm biến, vị trí gắn hoặc trạng thái...">
+                    <select>
+                        <option value="">Tất cả loại cảm biến</option>
+                        <option>Cảm biến nhiệt độ</option>
+                        <option>Cảm biến độ ẩm</option>
+                        <option>GPS xe lạnh</option>
+                        <option>Data logger</option>
+                    </select>
+                    <select>
+                        <option value="">Tất cả vị trí gắn</option>
+                        <option>Kho lạnh</option>
+                        <option>Xe lạnh</option>
+                    </select>
+                    <select>
+                        <option value="">Tất cả trạng thái</option>
+                        <option>Đang kết nối</option>
+                        <option>Mất kết nối</option>
+                        <option>Pin yếu</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="showForm()">Thêm mới</button>
+                    <button class="btn btn-light" onclick="editDevice()">Sửa</button>
+                    <button class="btn btn-danger" onclick="deleteDevice()">Xóa</button>
+                    <button class="btn btn-light" onclick="exportExcel()">Xuất Excel</button>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID thiết bị</th>
+                            <th>Loại cảm biến</th>
+                            <th>Vị trí gắn</th>
+                            <th>Trạng thái kết nối</th>
+                            <th>Pin</th>
+                            <th>Lần đọc cuối</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deviceTable">
+                        <tr>
+                            <td>IOT-KHO-001</td>
+                            <td>Cảm biến nhiệt độ</td>
+                            <td>Kho lạnh A - Zone A1</td>
+                            <td><span class="status status-online">Đang kết nối</span></td>
+                            <td>86%</td>
+                            <td>04/06/2026 15:28</td>
+                        </tr>
+                        <tr>
+                            <td>IOT-XE-014</td>
+                            <td>GPS xe lạnh</td>
+                            <td>Xe lạnh 51C-123.45</td>
+                            <td><span class="status status-online">Đang kết nối</span></td>
+                            <td>72%</td>
+                            <td>04/06/2026 15:27</td>
+                        </tr>
+                        <tr>
+                            <td>IOT-KHO-008</td>
+                            <td>Cảm biến độ ẩm</td>
+                            <td>Kho âm sâu B - Zone B1</td>
+                            <td><span class="status status-low">Pin yếu</span></td>
+                            <td>18%</td>
+                            <td>04/06/2026 15:20</td>
+                        </tr>
+                        <tr>
+                            <td>IOT-XE-021</td>
+                            <td>Data logger</td>
+                            <td>Xe lạnh 60H-456.78</td>
+                            <td><span class="status status-offline">Mất kết nối</span></td>
+                            <td>45%</td>
+                            <td>04/06/2026 13:05</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card" id="deviceForm">
+                <h2>Cấu hình thiết bị IoT</h2>
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="openTab(event, 'tab1')">Thông tin thiết bị</button>
+                    <button class="tab-btn" onclick="openTab(event, 'tab2')">Thông số cảnh báo</button>
+                    <button class="tab-btn" onclick="openTab(event, 'tab3')">Kết nối & kích hoạt</button>
+                </div>
+
+                <div id="tab1" class="tab-content active">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>ID thiết bị</label>
+                            <input type="text" placeholder="VD: IOT-KHO-001">
+                        </div>
+                        <div class="form-group">
+                            <label>Loại cảm biến</label>
+                            <select>
+                                <option>Cảm biến nhiệt độ</option>
+                                <option>Cảm biến độ ẩm</option>
+                                <option>GPS xe lạnh</option>
+                                <option>Data logger</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Vị trí gắn</label>
+                            <select>
+                                <option>Kho lạnh A - Zone A1</option>
+                                <option>Kho lạnh A - Zone A2</option>
+                                <option>Kho âm sâu B - Zone B1</option>
+                                <option>Xe lạnh 51C-123.45</option>
+                                <option>Xe lạnh 60H-456.78</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mã định danh / serial</label>
+                            <input type="text" placeholder="VD: SN-IOT-2026-001">
+                        </div>
+                        <div class="form-group">
+                            <label>Ngày lắp đặt</label>
+                            <input type="date">
+                        </div>
+                        <div class="form-group">
+                            <label>Nhân viên phụ trách</label>
+                            <input type="text" placeholder="VD: Bộ phận IT">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab2" class="tab-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Ngưỡng nhiệt độ tối thiểu</label>
+                            <input type="number" placeholder="VD: 2">
+                        </div>
+                        <div class="form-group">
+                            <label>Ngưỡng nhiệt độ tối đa</label>
+                            <input type="number" placeholder="VD: 8">
+                        </div>
+                        <div class="form-group">
+                            <label>Ngưỡng độ ẩm tối thiểu (%)</label>
+                            <input type="number" placeholder="VD: 40">
+                        </div>
+                        <div class="form-group">
+                            <label>Ngưỡng độ ẩm tối đa (%)</label>
+                            <input type="number" placeholder="VD: 65">
+                        </div>
+                        <div class="form-group">
+                            <label>Tần suất đọc dữ liệu</label>
+                            <select>
+                                <option>1 phút</option>
+                                <option>5 phút</option>
+                                <option>15 phút</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Kênh cảnh báo</label>
+                            <select>
+                                <option>Thông báo trên hệ thống</option>
+                                <option>Email kỹ thuật</option>
+                                <option>SMS điều phối</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab3" class="tab-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Trạng thái kết nối hiện tại</label>
+                            <select>
+                                <option>Đang kết nối</option>
+                                <option>Mất kết nối</option>
+                                <option>Cần kiểm tra</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Pin hiện tại</label>
+                            <input type="number" placeholder="VD: 86">
+                        </div>
+                        <div class="form-group">
+                            <label>Lần đọc cuối</label>
+                            <input type="datetime-local">
+                        </div>
+                        <div class="form-group">
+                            <label>Trạng thái kích hoạt</label>
+                            <div class="toggle-row">
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <span>Đang kích hoạt</span>
+                            </div>
+                        </div>
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label>Ghi chú cấu hình</label>
+                            <textarea placeholder="Nhập ghi chú cấu hình, lý do mất kết nối hoặc hướng xử lý..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-light" onclick="cancelForm()">Hủy</button>
+                    <button class="btn btn-primary" onclick="saveDevice()">Lưu</button>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <span>Phiên bản hệ thống: v1.0.0</span>
+            <span>Đơn vị triển khai: Nhóm phát triển hệ thống chuỗi lạnh</span>
+        </footer>
+    </main>
+</div>
+
+<script>
+    function openTab(event, tabId) {
+        const tabContents = document.querySelectorAll('.tab-content');
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        tabContents.forEach(tab => tab.classList.remove('active'));
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function showForm() {
+        document.getElementById('deviceForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function editDevice() {
+        alert('Chọn một thiết bị IoT trong bảng để sửa cấu hình.');
+    }
+
+    function deleteDevice() {
+        const confirmDelete = confirm('Bạn có chắc chắn muốn xóa thiết bị IoT này không?');
+        if (confirmDelete) alert('Đã xóa thiết bị IoT mẫu.');
+    }
+
+    function exportExcel() {
+        alert('Xuất danh sách thiết bị IoT ra Excel.');
+    }
+
+    function saveDevice() {
+        alert('Đã lưu cấu hình thiết bị IoT.');
+    }
+
+    function cancelForm() {
+        alert('Đã hủy thao tác nhập liệu.');
+    }
+
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        const keyword = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#deviceTable tr');
+        rows.forEach(function(row) {
+            row.style.display = row.innerText.toLowerCase().includes(keyword) ? '' : 'none';
+        });
+    });
+</script>
+</body>
+</html>

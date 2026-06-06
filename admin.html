@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MH02 - Dashboard Admin</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6f8;
+            color: #2f3640;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 265px;
+            background: #ffffff;
+            border-right: 1px solid #e0e5ea;
+            padding: 20px 0;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+        }
+
+        .logo-box {
+            text-align: center;
+            padding: 0 18px 22px;
+            border-bottom: 1px solid #e8edf2;
+        }
+
+        .logo-box img {
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+
+        .logo-box h2 {
+            font-size: 18px;
+            font-weight: 500;
+            margin: 0;
+            color: #2c5d7c;
+        }
+
+        .logo-box p {
+            font-size: 13px;
+            color: #6c7a89;
+            margin: 6px 0 0;
+        }
+
+        .menu-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #8b99a7;
+            padding: 18px 22px 8px;
+            font-weight: 600;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 11px 22px;
+            color: #3f4d5a;
+            text-decoration: none;
+            font-size: 14px;
+            border-left: 4px solid transparent;
+            transition: 0.2s;
+        }
+
+        .menu-item:hover {
+            background: #eef6fb;
+            border-left-color: #78aeca;
+            color: #2c5d7c;
+        }
+
+        .menu-item.active {
+            background: #e8f3f9;
+            border-left-color: #5fa8d3;
+            color: #24506b;
+            font-weight: 600;
+        }
+
+        /* MAIN */
+        .main {
+            margin-left: 265px;
+            width: calc(100% - 265px);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            height: 70px;
+            background: #ffffff;
+            border-bottom: 1px solid #e0e5ea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 28px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-left h1 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 500;
+            color: #2c5d7c;
+        }
+
+        .header-left span {
+            font-size: 13px;
+            color: #7b8794;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .user-text {
+            text-align: right;
+            font-size: 14px;
+        }
+
+        .user-text strong {
+            display: block;
+            color: #2f3640;
+        }
+
+        .user-text span {
+            color: #6c7a89;
+            font-size: 13px;
+        }
+
+        .logout-btn {
+            border: none;
+            background: #f2f5f7;
+            color: #34495e;
+            padding: 9px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #e1e8ed;
+        }
+
+        .content {
+            padding: 28px;
+            flex: 1;
+        }
+
+        .welcome-card {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(80, 100, 120, 0.08);
+            margin-bottom: 24px;
+        }
+
+        .welcome-card h2 {
+            margin: 0 0 8px;
+            font-weight: 500;
+            color: #2c5d7c;
+        }
+
+        .welcome-card p {
+            margin: 0;
+            color: #657786;
+            line-height: 1.6;
+        }
+
+        .widget-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .widget {
+            background: #ffffff;
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(80, 100, 120, 0.08);
+            border-left: 5px solid #8bbbd3;
+        }
+
+        .widget.warning {
+            border-left-color: #d8b75a;
+        }
+
+        .widget.danger {
+            border-left-color: #c97b7b;
+        }
+
+        .widget h3 {
+            margin: 0 0 12px;
+            font-size: 15px;
+            color: #586675;
+            font-weight: 500;
+        }
+
+        .widget .number {
+            font-size: 34px;
+            color: #2f3640;
+            font-weight: 500;
+        }
+
+        .widget p {
+            margin: 8px 0 0;
+            color: #7b8794;
+            font-size: 13px;
+        }
+
+        .section {
+            background: #ffffff;
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(80, 100, 120, 0.08);
+        }
+
+        .section h3 {
+            margin: 0 0 16px;
+            font-weight: 500;
+            color: #2c5d7c;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #edf1f5;
+            text-align: left;
+        }
+
+        th {
+            background: #f7fafc;
+            color: #526575;
+            font-weight: 600;
+        }
+
+        td {
+            color: #3f4d5a;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .status.processing {
+            background: #eef6fb;
+            color: #2c5d7c;
+        }
+
+        .status.warning {
+            background: #fff7df;
+            color: #8a6d1f;
+        }
+
+        .status.danger {
+            background: #fff0f0;
+            color: #b64b4b;
+        }
+
+        .footer {
+            background: #ffffff;
+            border-top: 1px solid #e0e5ea;
+            padding: 14px 28px;
+            color: #7b8794;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 220px;
+            }
+
+            .main {
+                margin-left: 220px;
+                width: calc(100% - 220px);
+            }
+
+            .widget-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- SIDEBAR MENU -->
+        <aside class="sidebar">
+            <div class="logo-box">
+                <img src="logo.png" alt="Logo hệ thống">
+                <h2>Cold Chain System</h2>
+                <p>Quản lý chuỗi lạnh</p>
+            </div>
+
+            <div class="menu-title">Tổng quan</div>
+            <a href="admin.html" class="menu-item active">Dashboard</a>
+
+            <div class="menu-title">Danh mục</div>
+            <a href="mh03-san-pham.html" class="menu-item">Quản lý sản phẩm</a>
+            <a href="mh04-lo-hang.html" class="menu-item">Quản lý lô hàng</a>
+            <a href="mh05-kho-lanh.html" class="menu-item">Quản lý kho lạnh</a>
+            <a href="mh06-xe-lanh.html" class="menu-item">Quản lý xe lạnh</a>
+            <a href="mh07-thiet-bi-bao-quan.html" class="menu-item">Thiết bị bảo quản lạnh</a>
+            <a href="mh08-thiet-bi-iot.html" class="menu-item">Thiết bị IoT</a>
+            <a href="mh09-khach-hang.html" class="menu-item">Quản lý khách hàng</a>
+            <a href="mh10-nha-cung-cap.html" class="menu-item">Quản lý nhà cung cấp</a>
+            <a href="mh11-nguoi-dung.html" class="menu-item">Quản lý người dùng</a>
+
+            <div class="menu-title">Nghiệp vụ chính</div>
+            <a href="mh12-don-hang.html" class="menu-item">Quản lý đơn hàng</a>
+            <a href="mh13-nhap-kho.html" class="menu-item">Quản lý nhập kho</a>
+            <a href="mh14-ton-kho.html" class="menu-item">Quản lý tồn kho</a>
+            <a href="mh15-xuat-kho.html" class="menu-item">Quản lý xuất kho</a>
+            <a href="mh16-chuyen-hang.html" class="menu-item">Quản lý chuyến hàng</a>
+            <a href="mh17-giao-nhan.html" class="menu-item">Quản lý giao nhận</a>
+            <a href="mh18-bao-tri.html" class="menu-item">Quản lý bảo trì</a>
+
+            <div class="menu-title">Giám sát & xử lý</div>
+            <a href="mh19-giam-sat-chuoi-lanh.html" class="menu-item">Giám sát chuỗi lạnh</a>
+            <a href="mh20-su-co.html" class="menu-item">Quản lý sự cố</a>
+            <a href="mh21-truy-xuat-thu-hoi.html" class="menu-item">Truy xuất & thu hồi</a>
+
+            <div class="menu-title">Báo cáo & quản trị</div>
+            <a href="mh22-bao-cao-kpi.html" class="menu-item">Báo cáo KPI vận hành</a>
+            <a href="mh23-ke-hoach-van-hanh.html" class="menu-item">Kế hoạch vận hành</a>
+            <a href="mh24-nhat-ky-he-thong.html" class="menu-item">Nhật ký hệ thống</a>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main">
+
+            <!-- HEADER -->
+            <header class="header">
+                <div class="header-left">
+                    <h1>MH02 - Màn hình chính / Dashboard</h1>
+                    <span>Giới thiệu tổng quan hệ thống và thực đơn quản lý</span>
+                </div>
+
+                <div class="user-info">
+                    <div class="user-text">
+                        <strong>Admin</strong>
+                        <span>Role: Quản trị hệ thống</span>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+                </div>
+            </header>
+
+            <!-- CONTENT -->
+            <section class="content">
+
+                <div class="welcome-card">
+                    <h2>Chào mừng đến hệ thống quản lý chuỗi lạnh</h2>
+                    <p>
+                        Dashboard cung cấp thông tin tổng quan về lô hàng, đơn hàng,
+                        cảnh báo nhiệt độ và các chức năng quản lý theo phân quyền Admin.
+                    </p>
+                </div>
+
+                <!-- WIDGETS -->
+                <div class="widget-grid">
+                    <div class="widget">
+                        <h3>Số lô hàng đang xử lý</h3>
+                        <div class="number">28</div>
+                        <p>Các lô đang nhập kho, kiểm định hoặc chờ xuất kho</p>
+                    </div>
+
+                    <div class="widget danger">
+                        <h3>Cảnh báo chuỗi lạnh</h3>
+                        <div class="number">5</div>
+                        <p>Thiết bị hoặc khoang lạnh vượt ngưỡng nhiệt độ</p>
+                    </div>
+
+                    <div class="widget warning">
+                        <h3>Đơn hàng chờ xử lý</h3>
+                        <div class="number">16</div>
+                        <p>Đơn hàng mới cần xác nhận hoặc phân phối</p>
+                    </div>
+                </div>
+
+                <!-- TABLE -->
+                <div class="section">
+                    <h3>Tình trạng hoạt động gần đây</h3>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã</th>
+                                <th>Nội dung</th>
+                                <th>Khu vực</th>
+                                <th>Trạng thái</th>
+                                <th>Thời gian</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>LH001</td>
+                                <td>Lô vaccine đang kiểm định nhiệt độ</td>
+                                <td>Kho lạnh A</td>
+                                <td><span class="status processing">Đang xử lý</span></td>
+                                <td>08:30</td>
+                            </tr>
+
+                            <tr>
+                                <td>CB002</td>
+                                <td>Nhiệt độ xe lạnh vượt ngưỡng</td>
+                                <td>Xe 51C-12345</td>
+                                <td><span class="status danger">Cảnh báo</span></td>
+                                <td>09:10</td>
+                            </tr>
+
+                            <tr>
+                                <td>DH015</td>
+                                <td>Đơn hàng chờ xác nhận giao</td>
+                                <td>CSKH</td>
+                                <td><span class="status warning">Chờ xử lý</span></td>
+                                <td>10:05</td>
+                            </tr>
+
+                            <tr>
+                                <td>BT007</td>
+                                <td>Thiết bị IoT đến hạn bảo trì</td>
+                                <td>Kho lạnh B</td>
+                                <td><span class="status warning">Cần kiểm tra</span></td>
+                                <td>11:20</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+            <!-- FOOTER -->
+            <footer class="footer">
+                <span>Phiên bản hệ thống: v1.0.0</span>
+                <span>Đơn vị triển khai: Nhóm phát triển hệ thống chuỗi lạnh</span>
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script>
+        function logout() {
+            const confirmLogout = confirm("Bạn có chắc chắn muốn đăng xuất không?");
+
+            if (confirmLogout) {
+                window.location.href = "index.html";
+            }
+        }
+
+        
+    </script>
+
+</body>
+
+</html>

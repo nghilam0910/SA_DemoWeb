@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MH01 - Màn hình đăng nhập</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #eef6fb, #f8fbfd);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #2f3a45;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            padding: 36px 34px;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(80, 120, 150, 0.15);
+        }
+
+        .logo-area {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .logo-area img {
+            width: 88px;
+            height: 88px;
+            object-fit: contain;
+            margin-bottom: 12px;
+        }
+
+        .logo-area h2 {
+            margin: 0;
+            font-weight: 500;
+            color: #2c5d7c;
+            font-size: 22px;
+        }
+
+        .logo-area p {
+            margin: 6px 0 0;
+            color: #6b7c8c;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 14px;
+            color: #435463;
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 42px 12px 13px;
+            border: 1px solid #ccd9e2;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            color: #2f3a45;
+            background-color: #fbfdff;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #7bb6d8;
+            box-shadow: 0 0 0 3px rgba(123, 182, 216, 0.18);
+        }
+
+        .eye-icon {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #6b7c8c;
+            font-size: 15px;
+            user-select: none;
+        }
+
+        .error-message {
+            display: none;
+            background: #fff3f3;
+            color: #c0392b;
+            border: 1px solid #f1c6c6;
+            padding: 10px 12px;
+            border-radius: 9px;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .success-message {
+            display: none;
+            background: #eefaf1;
+            color: #2e7d32;
+            border: 1px solid #bfe5c7;
+            padding: 10px 12px;
+            border-radius: 9px;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 12px;
+            background: #5fa8d3;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .login-button:hover {
+            background: #4c95bf;
+        }
+
+        .login-button:active {
+            transform: scale(0.99);
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .forgot-password a {
+            color: #4c95bf;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        .demo-account {
+            margin-top: 24px;
+            padding: 14px;
+            background: #f4f9fc;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #526575;
+            line-height: 1.7;
+        }
+
+        .demo-account strong {
+            color: #2c5d7c;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="logo-area">
+            <img src="logo.png" alt="Logo hệ thống">
+            <h2>Hệ thống quản lý</h2>
+            <p>Đơn vị triển khai hệ thống thông tin</p>
+        </div>
+
+        <div id="errorMessage" class="error-message">
+            Tên đăng nhập hoặc mật khẩu không đúng. Vui lòng kiểm tra lại.
+        </div>
+
+        <div id="successMessage" class="success-message">
+            Đăng nhập thành công.
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Tên đăng nhập</label>
+                <div class="input-box">
+                    <input 
+                        type="text" 
+                        id="username" 
+                        placeholder="Nhập tên đăng nhập"
+                        autocomplete="username"
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mật khẩu</label>
+                <div class="input-box">
+                    <input 
+                        type="password" 
+                        id="password" 
+                        placeholder="Nhập mật khẩu"
+                        autocomplete="current-password"
+                    >
+                    <span class="eye-icon" onclick="togglePassword()">👁</span>
+                </div>
+            </div>
+
+            <button type="submit" class="login-button">Đăng nhập</button>
+        </form>
+
+        <div class="forgot-password">
+            <a href="#" onclick="forgotPassword()">Quên mật khẩu?</a>
+        </div>
+
+        <div class="demo-account">
+            <strong>Tài khoản mẫu:</strong><br>
+            Admin: admin / 123456<br>
+            Khách hàng: khachhang / 123456<br>
+            Nhà cung cấp: nhacungcap / 123456
+        </div>
+
+    </div>
+
+    <script>
+        const accounts = [
+            {
+                username: "admin",
+                password: "123456",
+                role: "Admin"
+            },
+            {
+                username: "khachhang",
+                password: "123456",
+                role: "Khách hàng"
+            },
+            {
+                username: "nhacungcap",
+                password: "123456",
+                role: "Nhà cung cấp"
+            }
+        ];
+
+        const loginForm = document.getElementById("loginForm");
+        const errorMessage = document.getElementById("errorMessage");
+        const successMessage = document.getElementById("successMessage");
+
+        loginForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value.trim();
+
+            errorMessage.style.display = "none";
+            successMessage.style.display = "none";
+
+            if (username === "" || password === "") {
+                errorMessage.innerText = "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.";
+                errorMessage.style.display = "block";
+                return;
+            }
+
+            const user = accounts.find(function (account) {
+                return account.username === username && account.password === password;
+            });
+
+            if (user) {
+                successMessage.innerText = "Đăng nhập thành công. Vai trò: " + user.role + ". Đang chuyển sang MH02...";
+                successMessage.style.display = "block";
+
+                setTimeout(function () {
+                    if (user.role === "Admin") {
+                        
+                        window.location.href = "admin.html";
+                    } 
+                    else if (user.role === "Khách hàng") {
+                       
+                        window.location.href = "khachhang.html";
+                    } 
+                    else if (user.role === "Nhà cung cấp") {
+                       
+                        window.location.href = "nhacungcap.html";
+                    }
+                }, 700);
+            } 
+            else {
+                errorMessage.innerText = "Tên đăng nhập hoặc mật khẩu không đúng. Vui lòng kiểm tra lại.";
+                errorMessage.style.display = "block";
+            }
+        });
+
+        function togglePassword() {
+            const passwordInput = document.getElementById("password");
+
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+            } else {
+                passwordInput.type = "password";
+            }
+        }
+
+        function forgotPassword() {
+            alert("Chuyển sang màn hình hỏi đáp / quên mật khẩu.");
+        }
+    </script>
+
+</body>
+</html>
